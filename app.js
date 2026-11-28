@@ -898,11 +898,14 @@
     els.groupShowMetrics.hidden = !(state.activeReport && state.activeReport.hasExactCounts);
 
     const effFormat = isCarousel ? state.carouselRatio : state.exportFormat;
-    const dims = effFormat === "feed" ? "1080 × 1350 px · Feed 4:5" : "1080 × 1920 px · Story 9:16";
+    let dims = "1080 × 1920 px · Story 9:16";
+    if (effFormat === "feed") dims = "1080 × 1350 px · Feed 4:5";
+    else if (effFormat === "playlist") dims = "1080 × 1080 px · Capa Playlist 1:1";
+
     els.previewMeta.textContent = isCarousel ? `${dims} · Slide ${state.carouselSlideIdx + 1}/5` : dims;
     els.btnDownloadMain.textContent = isCarousel
       ? "Baixar Carrossel Completo (.zip)"
-      : `Baixar PNG (${effFormat === "feed" ? "1080×1350" : "1080×1920"})`;
+      : `Baixar PNG (${effFormat === "feed" ? "1080×1350" : (effFormat === "playlist" ? "1080×1080" : "1080×1920")})`;
   }
 
   async function refreshPreview() {
@@ -971,7 +974,8 @@
         await window.SpotifyExporter.renderInstagramCanvas(els.previewCanvas, report, opts);
         const blob = await window.SpotifyExporter.canvasToBlob(els.previewCanvas);
         triggerDownload(blob, `spotify-${report.id}-${opts.mode}-${opts.format}.png`);
-        els.exportFeedback.textContent = `Imagem ${opts.format === "feed" ? "1080×1350" : "1080×1920"} baixada em PNG.`;
+        const resLabel = opts.format === "feed" ? "1080×1350" : (opts.format === "playlist" ? "1080×1080" : "1080×1920");
+        els.exportFeedback.textContent = `Imagem ${resLabel} baixada em PNG.`;
       }
     } catch (err) {
       els.exportFeedback.textContent = `Erro ao exportar: ${err.message}`;

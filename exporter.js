@@ -5,6 +5,7 @@
     prensa: {
       id: "prensa",
       name: "Prensa Noturna",
+      aesthetic: "editorial",
       bg: "#0D0F0E",
       bgGlow: "rgba(30, 215, 96, 0.14)",
       bgGlow2: "rgba(232, 155, 60, 0.10)",
@@ -20,11 +21,12 @@
     vinil: {
       id: "vinil",
       name: "Vinil Quente",
-      bg: "#1B120E",
+      aesthetic: "vinyl",
+      bg: "#160F0C",
       bgGlow: "rgba(231, 111, 81, 0.16)",
       bgGlow2: "rgba(244, 162, 97, 0.12)",
-      surface: "#261914",
-      surface2: "#32221B",
+      surface: "#241712",
+      surface2: "#301F18",
       ink: "#FAF3E8",
       muted: "#D4B9A6",
       accent: "#E76F51",
@@ -32,9 +34,90 @@
       accentInk: "#1B0D08",
       border: "rgba(250, 243, 232, 0.16)"
     },
+    mixtape: {
+      id: "mixtape",
+      name: "Mixtape K-7",
+      aesthetic: "mixtape",
+      bg: "#121316",
+      bgGlow: "rgba(245, 158, 11, 0.14)",
+      bgGlow2: "rgba(239, 68, 68, 0.10)",
+      surface: "#1C1E24",
+      surface2: "#262932",
+      ink: "#F3F4F6",
+      muted: "#9CA3AF",
+      accent: "#F59E0B",
+      accent2: "#EF4444",
+      accentInk: "#111827",
+      border: "rgba(243, 244, 246, 0.18)"
+    },
+    receipt: {
+      id: "receipt",
+      name: "Cupom Fiscal",
+      aesthetic: "receipt",
+      bg: "#F2EFE9",
+      bgGlow: "rgba(0, 0, 0, 0.04)",
+      bgGlow2: "rgba(0, 0, 0, 0.02)",
+      surface: "#E7E3DC",
+      surface2: "#DBD6CD",
+      ink: "#18181B",
+      muted: "#52525B",
+      accent: "#18181B",
+      accent2: "#27272A",
+      accentInk: "#FAFAFA",
+      border: "rgba(24, 24, 27, 0.20)"
+    },
+    festival: {
+      id: "festival",
+      name: "VIP Festival Pass",
+      aesthetic: "festival",
+      bg: "#0B0716",
+      bgGlow: "rgba(168, 85, 247, 0.18)",
+      bgGlow2: "rgba(236, 72, 153, 0.14)",
+      surface: "#170F2C",
+      surface2: "#221642",
+      ink: "#FAF5FF",
+      muted: "#C084FC",
+      accent: "#E879F9",
+      accent2: "#38BDF8",
+      accentInk: "#1E0B36",
+      border: "rgba(232, 121, 249, 0.25)"
+    },
+    cyber: {
+      id: "cyber",
+      name: "Cyber Terminal",
+      aesthetic: "cyber",
+      bg: "#040906",
+      bgGlow: "rgba(0, 255, 136, 0.20)",
+      bgGlow2: "rgba(0, 229, 255, 0.12)",
+      surface: "#0A140F",
+      surface2: "#0F2018",
+      ink: "#ECFDF5",
+      muted: "#6EE7B7",
+      accent: "#00FF88",
+      accent2: "#00E5FF",
+      accentInk: "#022013",
+      border: "rgba(0, 255, 136, 0.28)"
+    },
+    gazette: {
+      id: "gazette",
+      name: "Gazeta Editorial",
+      aesthetic: "gazette",
+      bg: "#F6F1E7",
+      bgGlow: "rgba(30, 41, 59, 0.05)",
+      bgGlow2: "rgba(180, 83, 9, 0.06)",
+      surface: "#ECE5D8",
+      surface2: "#E0D7C7",
+      ink: "#1C1917",
+      muted: "#57534E",
+      accent: "#1C1917",
+      accent2: "#854D0E",
+      accentInk: "#FDFBF7",
+      border: "rgba(28, 25, 23, 0.22)"
+    },
     cartaz: {
       id: "cartaz",
       name: "Cartaz Editorial",
+      aesthetic: "editorial",
       bg: "#F4EFE4",
       bgGlow: "rgba(21, 128, 61, 0.08)",
       bgGlow2: "rgba(180, 83, 9, 0.07)",
@@ -50,6 +133,7 @@
     aurora: {
       id: "aurora",
       name: "Cyber Emerald",
+      aesthetic: "cyber",
       bg: "#060D0A",
       bgGlow: "rgba(0, 255, 136, 0.16)",
       bgGlow2: "rgba(56, 189, 248, 0.12)",
@@ -65,6 +149,7 @@
     solaris: {
       id: "solaris",
       name: "Solaris Gold",
+      aesthetic: "editorial",
       bg: "#120E0A",
       bgGlow: "rgba(245, 158, 11, 0.16)",
       bgGlow2: "rgba(251, 191, 36, 0.10)",
@@ -80,6 +165,7 @@
     monochrome: {
       id: "monochrome",
       name: "Monocromo Luxo",
+      aesthetic: "editorial",
       bg: "#09090B",
       bgGlow: "rgba(255, 255, 255, 0.10)",
       bgGlow2: "rgba(200, 200, 200, 0.08)",
@@ -95,6 +181,7 @@
     midnight: {
       id: "midnight",
       name: "Midnight Blue",
+      aesthetic: "editorial",
       bg: "#090D16",
       bgGlow: "rgba(56, 189, 248, 0.16)",
       bgGlow2: "rgba(96, 165, 250, 0.12)",
@@ -291,6 +378,219 @@
     return w;
   }
 
+  // ==========================================================
+  // ELEMENTOS GRÁFICOS DECORATIVOS POR ESTÉTICA
+  // ==========================================================
+
+  function drawBarcode(ctx, x, y, w, h, color, subText) {
+    ctx.save();
+    ctx.fillStyle = color;
+    let cx = x;
+    const barWidths = [2, 4, 1.5, 3, 5, 2, 1.5, 4, 2.5, 3.5, 2, 4.5, 1.5, 3, 2, 5, 2.5, 1.5, 4, 3, 2, 4, 1.5, 3, 5];
+    let idx = 0;
+    while (cx < x + w - 10) {
+      const bw = barWidths[idx % barWidths.length];
+      ctx.fillRect(cx, y, bw, h);
+      cx += bw + ((idx % 3 === 0) ? 3 : 2);
+      idx++;
+    }
+    if (subText) {
+      ctx.font = '600 13px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(subText, x + w / 2, y + h + 4);
+    }
+    ctx.restore();
+  }
+
+  function drawZigZagEdges(ctx, W, H, toothSize = 14) {
+    ctx.save();
+    ctx.fillStyle = "#0A0A0A";
+    // Top teeth
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let x = 0; x <= W; x += toothSize * 2) {
+      ctx.lineTo(x + toothSize, toothSize);
+      ctx.lineTo(x + toothSize * 2, 0);
+    }
+    ctx.lineTo(W, 0);
+    ctx.lineTo(0, 0);
+    ctx.fill();
+
+    // Bottom teeth
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += toothSize * 2) {
+      ctx.lineTo(x + toothSize, H - toothSize);
+      ctx.lineTo(x + toothSize * 2, H);
+    }
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCassetteDecorations(ctx, W, H, theme, isStory) {
+    ctx.save();
+    const midY = isStory ? 340 : 250;
+    const reelR = 38;
+    const reelX1 = W * 0.36;
+    const reelX2 = W * 0.64;
+
+    const winW = W * 0.48;
+    const winH = 92;
+    fillRoundRect(ctx, (W - winW) / 2, midY - winH / 2, winW, winH, 16, "rgba(0, 0, 0, 0.45)", theme.border);
+
+    ctx.fillStyle = "#3E2723";
+    ctx.fillRect(reelX1, midY - 14, reelX2 - reelX1, 28);
+
+    [reelX1, reelX2].forEach((rx) => {
+      ctx.beginPath();
+      ctx.arc(rx, midY, reelR, 0, Math.PI * 2);
+      ctx.fillStyle = theme.surface2;
+      ctx.fill();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.arc(rx + Math.cos(ang) * (reelR - 8), midY + Math.sin(ang) * (reelR - 8), 4, 0, Math.PI * 2);
+        ctx.fillStyle = theme.ink;
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(rx, midY, 12, 0, Math.PI * 2);
+      ctx.fillStyle = theme.bg;
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    fillRoundRect(ctx, W / 2 - 32, midY - winH / 2 + 10, 64, 22, 4, "#000000", theme.border);
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("0 4 2", W / 2, midY - winH / 2 + 21);
+
+    const screwOffsets = [
+      [48, 48],
+      [W - 48, 48],
+      [48, H - 48],
+      [W - 48, H - 48]
+    ];
+    screwOffsets.forEach(([sx, sy]) => {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#2D3748";
+      ctx.fill();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = "#A0AEC0";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy);
+      ctx.lineTo(sx + 4, sy);
+      ctx.moveTo(sx, sy - 4);
+      ctx.lineTo(sx, sy + 4);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawCyberDecorations(ctx, W, H, theme) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 255, 136, 0.035)";
+    for (let y = 0; y < H; y += 5) {
+      ctx.fillRect(0, y, W, 1.5);
+    }
+
+    const corners = [
+      [36, 36, 1, 1],
+      [W - 36, 36, -1, 1],
+      [36, H - 36, 1, -1],
+      [W - 36, H - 36, -1, -1]
+    ];
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2.5;
+    corners.forEach(([cx, cy, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * 28);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * 28, cy);
+      ctx.stroke();
+    });
+
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillStyle = theme.muted;
+    ctx.textAlign = "left";
+    ctx.fillText("[SYS_AUDIO: STEREO_HI-RES]", 68, 62);
+    ctx.textAlign = "right";
+    ctx.fillText("[BITRATE: 320 KBPS · FLAC]", W - 68, 62);
+    ctx.restore();
+  }
+
+  function drawFestivalDecorations(ctx, W, H, theme) {
+    ctx.save();
+    const holoGrad = ctx.createLinearGradient(0, 0, W, 0);
+    holoGrad.addColorStop(0, "rgba(232, 121, 249, 0.45)");
+    holoGrad.addColorStop(0.25, "rgba(56, 189, 248, 0.45)");
+    holoGrad.addColorStop(0.5, "rgba(250, 204, 21, 0.45)");
+    holoGrad.addColorStop(0.75, "rgba(74, 222, 128, 0.45)");
+    holoGrad.addColorStop(1, "rgba(232, 121, 249, 0.45)");
+    ctx.fillStyle = holoGrad;
+    ctx.fillRect(30, 30, W - 60, 10);
+
+    const notchY = H * 0.17;
+    const notchR = 26;
+    ctx.fillStyle = "#0A0A0A";
+    ctx.beginPath();
+    ctx.arc(30, notchY, notchR, -Math.PI / 2, Math.PI / 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W - 30, notchY, notchR, Math.PI / 2, -Math.PI / 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(232, 121, 249, 0.4)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(30 + notchR, notchY);
+    ctx.lineTo(W - 30 - notchR, notchY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    fillRoundRect(ctx, W - 190, 48, 120, 28, 6, "rgba(232, 121, 249, 0.2)", theme.border);
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = theme.accent;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("VIP ACCESS", W - 130, 62);
+    ctx.restore();
+  }
+
+  function drawGazetteDecorations(ctx, W, H, theme) {
+    ctx.save();
+    ctx.strokeStyle = theme.border;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(26, 26, W - 52, H - 52);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(32, 32, W - 64, H - 64);
+
+    ctx.font = '18px "Georgia", serif';
+    ctx.fillStyle = theme.muted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✦", 44, 44);
+    ctx.fillText("✦", W - 44, 44);
+    ctx.fillText("✦", 44, H - 44);
+    ctx.fillText("✦", W - 44, H - 44);
+    ctx.restore();
+  }
+
   function drawBackground(ctx, W, H, theme) {
     ctx.fillStyle = theme.bg;
     ctx.fillRect(0, 0, W, H);
@@ -307,10 +607,23 @@
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = theme.border;
-    ctx.lineWidth = 1.5;
-    roundRectPath(ctx, 30, 30, W - 60, H - 60, 22);
-    ctx.stroke();
+    // Ornamentos específicos de cada estética visual
+    if (theme.aesthetic === "mixtape") {
+      drawCassetteDecorations(ctx, W, H, theme, H > 1600);
+    } else if (theme.aesthetic === "cyber") {
+      drawCyberDecorations(ctx, W, H, theme);
+    } else if (theme.aesthetic === "festival") {
+      drawFestivalDecorations(ctx, W, H, theme);
+    } else if (theme.aesthetic === "gazette") {
+      drawGazetteDecorations(ctx, W, H, theme);
+    } else if (theme.aesthetic === "receipt") {
+      drawZigZagEdges(ctx, W, H, 14);
+    } else {
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, 30, 30, W - 60, H - 60, 22);
+      ctx.stroke();
+    }
   }
 
   function drawHeaderAndFooter(ctx, W, H, report, options, theme, badgeRightText) {
@@ -363,26 +676,77 @@
 
     // ==========================================================
     // ASSINATURA OFICIAL DO CRIADOR (Matheus Antunes · @Antuness.matheus)
+    // Adaptada por Estética Visual
     // ==========================================================
-    const badgeW = isStory ? 520 : 470;
-    const badgeH = isStory ? 60 : 48;
-    const badgeY = bottomY + (isStory ? 24 : 16);
-    const badgeX = (W - badgeW) / 2;
-
-    // Fundo Glassmorphism com borda fina
-    fillRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12, theme.surface, theme.border);
-
-    // Linha 1: Menção de criação
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = isStory ? '600 14px "JetBrains Mono", monospace' : '600 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = theme.muted;
-    ctx.fillText("✦ CRIADO POR MATHEUS ANTUNES", W / 2, badgeY + (isStory ? 18 : 15));
-
-    // Linha 2: Perfil do Instagram
-    ctx.font = isStory ? '700 18px "Plus Jakarta Sans", sans-serif' : '700 15px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = theme.accent;
-    ctx.fillText("Instagram: @Antuness.matheus", W / 2, badgeY + (isStory ? 41 : 33));
+    if (theme.aesthetic === "receipt") {
+      const bcW = isStory ? 340 : 280;
+      const bcH = isStory ? 38 : 30;
+      const bcX = (W - bcW) / 2;
+      const bcY = bottomY + (isStory ? 18 : 12);
+      drawBarcode(ctx, bcX, bcY, bcW, bcH, theme.ink, "@Antuness.matheus");
+      ctx.font = isStory ? '700 13px "JetBrains Mono", monospace' : '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = theme.muted;
+      ctx.textAlign = "center";
+      ctx.fillText("✦ EMISSÃO: CRIADO POR MATHEUS ANTUNES", W / 2, bcY + bcH + (isStory ? 24 : 18));
+    } else if (theme.aesthetic === "mixtape") {
+      const badgeW = isStory ? 540 : 480;
+      const badgeH = isStory ? 56 : 46;
+      const badgeY = bottomY + (isStory ? 24 : 16);
+      const badgeX = (W - badgeW) / 2;
+      fillRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 6, "#000000", theme.accent);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = isStory ? '700 15px "JetBrains Mono", monospace' : '700 13px "JetBrains Mono", monospace';
+      ctx.fillStyle = theme.accent;
+      ctx.fillText("✦ GRAVADO POR MATHEUS ANTUNES · @Antuness.matheus", W / 2, badgeY + badgeH / 2);
+    } else if (theme.aesthetic === "cyber") {
+      const badgeW = isStory ? 540 : 480;
+      const badgeH = isStory ? 56 : 46;
+      const badgeY = bottomY + (isStory ? 24 : 16);
+      const badgeX = (W - badgeW) / 2;
+      fillRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 4, "rgba(0, 20, 10, 0.9)", theme.accent);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = isStory ? '700 14px "JetBrains Mono", monospace' : '700 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = theme.accent;
+      ctx.fillText("[DEV_SYS: MATHEUS ANTUNES // IG: @Antuness.matheus]", W / 2, badgeY + badgeH / 2);
+    } else if (theme.aesthetic === "festival") {
+      const badgeW = isStory ? 560 : 490;
+      const badgeH = isStory ? 56 : 46;
+      const badgeY = bottomY + (isStory ? 24 : 16);
+      const badgeX = (W - badgeW) / 2;
+      fillRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 10, theme.surface, theme.accent);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = isStory ? '700 13px "JetBrains Mono", monospace' : '700 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = theme.accent;
+      ctx.fillText("✦ ALL ACCESS VIP · CURADORIA: MATHEUS ANTUNES (@Antuness.matheus)", W / 2, badgeY + badgeH / 2);
+    } else if (theme.aesthetic === "gazette") {
+      const badgeW = isStory ? 540 : 480;
+      const badgeH = isStory ? 56 : 46;
+      const badgeY = bottomY + (isStory ? 24 : 16);
+      const badgeX = (W - badgeW) / 2;
+      fillRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 0, theme.surface, theme.border);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = isStory ? '700 14px "Georgia", serif' : '700 12px "Georgia", serif';
+      ctx.fillStyle = theme.ink;
+      ctx.fillText("✦ CRÔNICA EDITADA POR MATHEUS ANTUNES · @Antuness.matheus ✦", W / 2, badgeY + badgeH / 2);
+    } else {
+      const badgeW = isStory ? 520 : 470;
+      const badgeH = isStory ? 60 : 48;
+      const badgeY = bottomY + (isStory ? 24 : 16);
+      const badgeX = (W - badgeW) / 2;
+      fillRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12, theme.surface, theme.border);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = isStory ? '600 14px "JetBrains Mono", monospace' : '600 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = theme.muted;
+      ctx.fillText("✦ CRIADO POR MATHEUS ANTUNES", W / 2, badgeY + (isStory ? 18 : 15));
+      ctx.font = isStory ? '700 18px "Plus Jakarta Sans", sans-serif' : '700 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = theme.accent;
+      ctx.fillText("Instagram: @Antuness.matheus", W / 2, badgeY + (isStory ? 41 : 33));
+    }
 
     return {
       padX,
@@ -1210,11 +1574,11 @@
   async function renderInstagramCanvas(canvas, report, options) {
     await ensureFontsReady();
 
-    const format = options.format === "feed" ? "feed" : "story";
+    const format = options.format === "feed" ? "feed" : (options.format === "playlist" ? "playlist" : "story");
     const mode = options.mode || "poster";
     const theme = THEMES[options.theme] || THEMES.prensa;
     const W = 1080;
-    const H = format === "feed" ? 1350 : 1920;
+    const H = format === "feed" ? 1350 : (format === "playlist" ? 1080 : 1920);
 
     if (canvas.width !== W) canvas.width = W;
     if (canvas.height !== H) canvas.height = H;
