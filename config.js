@@ -5,8 +5,8 @@
   const LASTFM_STORAGE_KEY = "stm_friends_lastfm_key_v1";
 
   const config = {
-    // Opcional: cole aqui o Client ID do Spotify (limitado a 5 amigos no Development Mode).
-    defaultClientId: "",
+    // Client ID padrão do Spotify configurado pelo Matheus
+    defaultClientId: "05b0702229c84cc8a49191deba074dde",
     // Opcional: cole aqui 1 API Key gratuita do Last.fm (vale para usuários ilimitados).
     defaultLastfmApiKey: "",
     // Worker de autenticação e logs de amigos
@@ -24,6 +24,9 @@
       let path = window.location.pathname || "/";
       if (path.endsWith("/index.html")) {
         path = path.slice(0, -("index.html".length));
+      }
+      if (!path.endsWith("/")) {
+        path += "/";
       }
       return origin + path;
     },
