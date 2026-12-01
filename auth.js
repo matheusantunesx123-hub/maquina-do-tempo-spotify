@@ -23,6 +23,11 @@
   }
 
   async function sha256Base64Url(plain) {
+    if (!global.crypto || !global.crypto.subtle) {
+      throw new Error(
+        "Seu navegador bloqueou WebCrypto (exige HTTPS ou 127.0.0.1). Abra o site pelo link oficial https://matheusantunesx123-hub.github.io/maquina-do-tempo-spotify/."
+      );
+    }
     const data = new TextEncoder().encode(plain);
     const digest = await crypto.subtle.digest("SHA-256", data);
     return base64UrlEncode(new Uint8Array(digest));
@@ -32,6 +37,15 @@
     const cleanId = String(clientId || "").trim();
     if (!cleanId) {
       throw new Error("Client ID do Spotify não informado.");
+    }
+    if (!/^[a-zA-Z0-9]{16,64}$/.test(cleanId)) {
+      throw new Error("Client ID inválido. Verifique se copiou apenas os 32 caracteres sem espaços.");
+    }
+    if (window.location.protocol === "file:") {
+      throw new Error("O login do Spotify não funciona abrindo o arquivo direto do disco (file://). Abra pelo link HTTPS do GitHub Pages.");
+    }
+    if (window.location.hostname === "localhost") {
+      throw new Error("O Spotify bloqueia 'localhost' como Redirect URI. Use http://127.0.0.1 ou o link HTTPS do GitHub Pages.");
     }
     const cfg = global.SpotifyAppConfig;
     const redirectUri = options.redirectUri || cfg.getRedirectUri();
@@ -62,7 +76,7 @@
       code_challenge: codeChallenge,
       redirect_uri: redirectUri,
       state,
-      show_dialog: options.forceDialog ? "true" : "false"
+      show_dialog: options.forceDialog === false ? "false" : "true"
     });
 
     return {
@@ -121,13 +135,14 @@
     const state = params.get("state");
 
     if (err) {
+      const errDesc = params.get("error_description") || "";
       cleanUrlParams();
       clearPkceTemp();
       return {
         status: "error",
         message: err === "access_denied"
           ? "Autorização cancelada no Spotify."
-          : `Spotify retornou erro na autorização: ${err}`
+          : `Spotify retornou erro na autorização: ${err}${errDesc ? ` (${errDesc})` : ""}`
       };
     }
 
@@ -167,10 +182,16 @@
     clearPkceTemp();
 
     if (!response.ok) {
-      const txt = await response.text();
+      let detail = "";
+      try {
+        const errJson = await response.json();
+        detail = errJson.error_description || errJson.error || JSON.stringify(errJson);
+      } catch (_) {
+        detail = (await response.text().catch(() => "")).slice(0, 220);
+      }
       return {
         status: "error",
-        message: `Falha ao trocar código por token (${response.status}): ${txt.slice(0, 220)}`
+        message: `Falha ao trocar código por token (${response.status}): ${detail || "verifique o Client ID e Redirect URI no Spotify Dashboard."}`
       };
     }
 
@@ -220,12 +241,31 @@
     return null;
   }
 
-  async function spotifyFetchJson(endpoint, token) {
+  async function spotifyFetchJson(endpoint, token, retryCount = 0) {
     const res = await fetch(`https://api.spotify.com/v1/${endpoint}`, {
       headers: { Authorization: `Bearer ${token}` }
     });
+    if (res.status === 429 && retryCount < 1) {
+      const retryAfter = Math.min(3, Math.max(1, Number(res.headers.get("Retry-After")) || 1));
+      await new Promise((r) => setTimeout(r, retryAfter * 1000));
+      return spotifyFetchJson(endpoint, token, retryCount + 1);
+    }
     if (res.status === 403) {
-      const err = new Error("Usuário sem permissão no app em Development Mode.");
+      let rawDetail = "";
+      try {
+        const bodyTxt = await res.text();
+        try {
+          const parsed = JSON.parse(bodyTxt);
+          rawDetail = (parsed.error && parsed.error.message) || parsed.error_description || bodyTxt;
+        } catch (_) {
+          rawDetail = bodyTxt;
+        }
+      } catch (_) {}
+      const err = new Error(
+        rawDetail
+          ? `Spotify negou acesso (403): ${rawDetail.slice(0, 180)}`
+          : "Usuário sem permissão no app em Development Mode (adicione o e-mail em User Management no Spotify Dashboard e verifique se a conta dona do app tem Premium)."
+      );
       err.code = "ALLOWLIST_403";
       throw err;
     }
@@ -235,7 +275,8 @@
       throw err;
     }
     if (!res.ok) {
-      throw new Error(`Spotify API retornou HTTP ${res.status} em /${endpoint}`);
+      const bodyTxt = await res.text().catch(() => "");
+      throw new Error(`Spotify API retornou HTTP ${res.status} em /${endpoint}${bodyTxt ? `: ${bodyTxt.slice(0, 120)}` : ""}`);
     }
     return res.json();
   }

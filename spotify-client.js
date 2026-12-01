@@ -399,18 +399,26 @@
     const api = global.SpotifyAuth.spotifyFetchJson;
     const me = await api("me", token);
 
+    const safeFetch = (ep) =>
+      api(ep, token).catch((err) => {
+        if (err && (err.code === "ALLOWLIST_403" || err.code === "UNAUTHORIZED_401")) {
+          throw err;
+        }
+        return { items: [] };
+      });
+
     const [
       artShort, artMed, artLong,
       trkShort, trkMed, trkLong,
       recentRes
     ] = await Promise.all([
-      api("me/top/artists?limit=50&time_range=short_term", token).catch(() => ({ items: [] })),
-      api("me/top/artists?limit=50&time_range=medium_term", token).catch(() => ({ items: [] })),
-      api("me/top/artists?limit=50&time_range=long_term", token).catch(() => ({ items: [] })),
-      api("me/top/tracks?limit=50&time_range=short_term", token).catch(() => ({ items: [] })),
-      api("me/top/tracks?limit=50&time_range=medium_term", token).catch(() => ({ items: [] })),
-      api("me/top/tracks?limit=50&time_range=long_term", token).catch(() => ({ items: [] })),
-      api("me/player/recently-played?limit=50", token).catch(() => ({ items: [] }))
+      safeFetch("me/top/artists?limit=50&time_range=short_term"),
+      safeFetch("me/top/artists?limit=50&time_range=medium_term"),
+      safeFetch("me/top/artists?limit=50&time_range=long_term"),
+      safeFetch("me/top/tracks?limit=50&time_range=short_term"),
+      safeFetch("me/top/tracks?limit=50&time_range=medium_term"),
+      safeFetch("me/top/tracks?limit=50&time_range=long_term"),
+      safeFetch("me/player/recently-played?limit=50")
     ]);
 
     const now = new Date();

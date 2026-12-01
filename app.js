@@ -242,54 +242,6 @@
 
   function syncProviderFormUI() {
     const isLastfm = state.openProvider === "lastfm";
-    
-    // Eventos de Chave de Acesso
-    if (els.btnValidateKey) {
-      els.btnValidateKey.addEventListener("click", () => handleKeyValidation());
-    }
-    if (els.inputAccessKey) {
-      els.inputAccessKey.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleKeyValidation();
-        }
-      });
-    }
-    if (els.btnChangeAccessKey) {
-      els.btnChangeAccessKey.addEventListener("click", () => {
-        window.SpotifyAccessControl.clearSession();
-        renderAccessState();
-        if (els.inputAccessKey) {
-          els.inputAccessKey.value = "";
-          els.inputAccessKey.focus();
-        }
-      });
-    }
-
-    // Eventos do Modal Admin
-    if (els.btnOpenAdmin) {
-      els.btnOpenAdmin.addEventListener("click", openAdminModal);
-    }
-    if (els.btnCloseAdmin) {
-      els.btnCloseAdmin.addEventListener("click", closeAdminModal);
-    }
-    if (els.btnAdminLogin) {
-      els.btnAdminLogin.addEventListener("click", handleAdminLogin);
-    }
-    if (els.adminMasterInput) {
-      els.adminMasterInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleAdminLogin();
-        }
-      });
-    }
-    if (els.btnRefreshAdmin) {
-      els.btnRefreshAdmin.addEventListener("click", refreshAdminData);
-    }
-    if (els.adminCreateForm) {
-      els.adminCreateForm.addEventListener("submit", handleAdminCreateKey);
-    }
 
     els.providerTabs.querySelectorAll("[data-provider]").forEach((btn) => {
       const active = btn.dataset.provider === state.openProvider;
@@ -1220,8 +1172,8 @@
         window.SpotifyAuth.logout();
         showWelcomeScreen();
         setStatusBanner(
-          "Conta fora da lista de acesso (Development Mode — Erro 403)",
-          "O Spotify limita o login OAuth direto a 5 e-mails cadastrados no Developer Dashboard. Use a Opção 1 (ListenBrainz / Last.fm) ou a Opção 2 (Importar Histórico .json/.zip) — ambas são 100% ilimitadas!"
+          "Acesso bloqueado pelo Spotify (Erro 403 · Development Mode)",
+          `${err.message || "Conta fora da lista de acesso."} Verifique no Spotify Developer Dashboard → User Management se o e-mail da conta está cadastrado (máx. 5 contas) e se a conta dona do app tem Spotify Premium. Para uso ilimitado, use ListenBrainz, Last.fm ou Importar Histórico acima.`
         );
       } else if (err.code === "UNAUTHORIZED_401") {
         window.SpotifyAuth.logout();
@@ -1729,6 +1681,11 @@
     });
 
     els.btnSpotifyLogin.addEventListener("click", async () => {
+      const typedId = els.inputClientId ? els.inputClientId.value.trim() : "";
+      if (typedId && /^[a-zA-Z0-9]{16,64}$/.test(typedId)) {
+        window.SpotifyAppConfig.saveCustomClientId(typedId);
+        refreshConfigUI();
+      }
       const cid = window.SpotifyAppConfig.resolveClientId();
       if (!cid) {
         els.configDrawer.hidden = false;
@@ -1741,11 +1698,72 @@
         return;
       }
       try {
-        await window.SpotifyAuth.startLogin(cid);
+        await window.SpotifyAuth.startLogin(cid, { forceDialog: true });
       } catch (err) {
         setStatusBanner("Erro ao iniciar login OAuth PKCE", err.message);
       }
     });
+
+    if (els.btnResetSpotifySession) {
+      els.btnResetSpotifySession.addEventListener("click", () => {
+        window.SpotifyAuth.logout();
+        window.SpotifyAppConfig.saveCustomClientId("");
+        refreshConfigUI();
+        setStatusBanner(
+          "Sessão e cache do Spotify limpos",
+          "Client ID restaurado para o padrão e tokens antigos removidos. Agora clique em Entrar com Spotify.",
+          true
+        );
+      });
+    }
+
+    // Eventos de Chave de Acesso (vinculados uma única vez)
+    if (els.btnValidateKey) {
+      els.btnValidateKey.addEventListener("click", () => handleKeyValidation());
+    }
+    if (els.inputAccessKey) {
+      els.inputAccessKey.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleKeyValidation();
+        }
+      });
+    }
+    if (els.btnChangeAccessKey) {
+      els.btnChangeAccessKey.addEventListener("click", () => {
+        window.SpotifyAccessControl.clearSession();
+        renderAccessState();
+        if (els.inputAccessKey) {
+          els.inputAccessKey.value = "";
+          els.inputAccessKey.focus();
+        }
+      });
+    }
+
+    // Eventos do Modal Admin (vinculados uma única vez)
+    if (els.btnOpenAdmin) {
+      els.btnOpenAdmin.addEventListener("click", openAdminModal);
+    }
+    if (els.btnCloseAdmin) {
+      els.btnCloseAdmin.addEventListener("click", closeAdminModal);
+    }
+    if (els.btnAdminLogin) {
+      els.btnAdminLogin.addEventListener("click", handleAdminLogin);
+    }
+    if (els.adminMasterInput) {
+      els.adminMasterInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleAdminLogin();
+        }
+      });
+    }
+    if (els.btnRefreshAdmin) {
+      els.btnRefreshAdmin.addEventListener("click", refreshAdminData);
+    }
+    if (els.adminCreateForm) {
+      els.adminCreateForm.addEventListener("submit", handleAdminCreateKey);
+    }
 
     els.inputHistoryFiles.addEventListener("change", (e) => handleHistoryUpload(e.target.files));
 
@@ -1983,6 +2001,7 @@
     els.btnSaveClientId = qs("btn-save-client-id");
     els.inputRedirectUri = qs("input-redirect-uri");
     els.btnCopyRedirect = qs("btn-copy-redirect");
+    els.btnResetSpotifySession = qs("btn-reset-spotify-session");
     els.dropzone = qs("dropzone");
     els.inputHistoryFiles = qs("input-history-files");
     els.btnTryDemo = qs("btn-try-demo");
@@ -2098,16 +2117,31 @@
       return;
     }
 
-    const cb = await window.SpotifyAuth.handleCallbackIfPresent();
+    let cb = { status: "idle" };
+    try {
+      cb = await window.SpotifyAuth.handleCallbackIfPresent();
+    } catch (err) {
+      console.error(err);
+      showWelcomeScreen();
+      setStatusBanner("Erro ao concluir login do Spotify", err && err.message ? err.message : "Falha na troca do código OAuth.");
+      return;
+    }
     if (cb.status === "error") {
       showWelcomeScreen();
       setStatusBanner("Autorização não concluída", cb.message);
       return;
     }
 
-    const token = cb.status === "authenticated"
-      ? cb.session.accessToken
-      : await window.SpotifyAuth.getValidAccessToken();
+    let token = null;
+    try {
+      token = cb.status === "authenticated"
+        ? cb.session.accessToken
+        : await window.SpotifyAuth.getValidAccessToken();
+    } catch (err) {
+      console.error(err);
+      window.SpotifyAuth.logout();
+      token = null;
+    }
 
     if (token) {
       await loadSpotifySession(token);

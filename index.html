@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261201" />
 </head>
 <body>
   <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
@@ -152,6 +152,31 @@
                 Ver minha Máquina do Tempo
               </button>
 
+              <!-- Seletor Rápido de Mês da Análise -->
+              <div class="month-selector-box">
+                <div class="month-selector-header">
+                  <span class="control-label">📅 Mês da análise</span>
+                  <span class="month-selector-badge" id="selected-month-badge">Mais recente</span>
+                </div>
+                <div class="month-quick-chips" id="month-quick-chips">
+                  <button type="button" class="chip-btn is-active" id="btn-month-chip-recent" data-choice="recent">
+                    ⚡ Mais recente
+                  </button>
+                  <button type="button" class="chip-btn" id="btn-month-chip-prev" data-choice="prev">
+                    ⏮️ Mês anterior
+                  </button>
+                  <button type="button" class="chip-btn" id="btn-month-chip-custom" data-choice="custom">
+                    📅 Outro mês...
+                  </button>
+                </div>
+                <div class="month-opt-wrap" id="month-opt-wrap" hidden>
+                  <div class="inline-field">
+                    <input type="month" id="input-open-month" class="text-input" aria-label="Escolha mês e ano" />
+                    <button type="button" class="btn btn-small btn-ghost" id="btn-clear-month">Limpar</button>
+                  </div>
+                </div>
+              </div>
+
               <div class="entry-aux-row">
                 <div class="segmented provider-tabs compact-tabs" id="provider-tabs" role="tablist" aria-label="Escolha o serviço conectado ao seu Spotify">
                   <button type="button" class="seg-btn is-active" data-provider="listenbrainz" role="tab" aria-selected="true">
@@ -162,53 +187,18 @@
                   </button>
                 </div>
 
-                <!-- Seletor Rápido de Mês da Análise -->
-                <div class="month-selector-box">
-                  <div class="month-selector-header">
-                    <span class="control-label">📅 Mês da análise</span>
-                    <span class="month-selector-badge" id="selected-month-badge">Mais recente</span>
-                  </div>
-                  <div class="month-quick-chips" id="month-quick-chips">
-                    <button type="button" class="chip-btn is-active" id="btn-month-chip-recent" data-choice="recent">
-                      ⚡ Mais recente
-                    </button>
-                    <button type="button" class="chip-btn" id="btn-month-chip-prev" data-choice="prev">
-                      ⏮️ Mês anterior
-                    </button>
-                    <button type="button" class="chip-btn" id="btn-month-chip-custom" data-choice="custom">
-                      📅 Outro mês...
-                    </button>
-                  </div>
-                  <div class="month-opt-wrap" id="month-opt-wrap" hidden>
-                    <div class="inline-field">
-                      <input type="month" id="input-open-month" class="text-input" aria-label="Escolha mês e ano" />
-                      <button type="button" class="btn btn-small btn-ghost" id="btn-clear-month">Limpar</button>
-                    </div>
-                  </div>
+                <div class="aux-links">
+                  <button type="button" class="btn btn-ghost btn-small" id="btn-toggle-month-opt" aria-expanded="false" hidden>
+                    Escolher mês
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-small" id="btn-try-demo">
+                    Ver exemplo
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-small" id="btn-toggle-lastfm-key" hidden>
+                    API Key Last.fm
+                  </button>
                 </div>
-
-                <div class="entry-aux-row">
-                  <div class="segmented provider-tabs compact-tabs" id="provider-tabs" role="tablist" aria-label="Escolha o serviço conectado ao seu Spotify">
-                    <button type="button" class="seg-btn is-active" data-provider="listenbrainz" role="tab" aria-selected="true">
-                      ListenBrainz
-                    </button>
-                    <button type="button" class="seg-btn" data-provider="lastfm" role="tab" aria-selected="false">
-                      Last.fm
-                    </button>
-                  </div>
-
-                  <div class="aux-links">
-                    <button type="button" class="btn btn-ghost btn-small" id="btn-toggle-month-opt" aria-expanded="false" hidden>
-                      Escolher mês
-                    </button>
-                    <button type="button" class="btn btn-ghost btn-small" id="btn-try-demo">
-                      Ver exemplo
-                    </button>
-                    <button type="button" class="btn btn-ghost btn-small" id="btn-toggle-lastfm-key" hidden>
-                      API Key Last.fm
-                    </button>
-                  </div>
-                </div>
+              </div>
             </form>
 
             <div class="config-drawer" id="lastfm-key-drawer" hidden>
@@ -312,6 +302,14 @@
                         <button type="button" class="btn btn-secondary btn-small" id="btn-copy-redirect">Copiar URI</button>
                       </div>
                     </div>
+                  </div>
+                  <p class="config-help" style="margin-top: 10px;">
+                    No <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify Developer Dashboard</a> → <strong>Settings</strong> → <strong>Redirect URIs</strong>: cole a URI acima, clique em <strong>Add</strong> e depois no botão verde <strong>Save</strong> lá embaixo. Em <strong>User Management</strong>, adicione o e-mail da conta Spotify (máx. 5 contas; conta dona do app precisa ter Premium).
+                  </p>
+                  <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-ghost btn-small" id="btn-reset-spotify-session">
+                      Limpar cache/sessão Spotify
+                    </button>
                   </div>
                 </div>
               </article>
@@ -800,14 +798,14 @@
     </div>
   </div>
 
-  <script src="./config.js"></script>
-  <script src="./auth.js"></script>
-  <script src="./cover-enricher.js"></script>
-  <script src="./history-importer.js"></script>
-  <script src="./open-providers.js"></script>
-  <script src="./spotify-client.js"></script>
-  <script src="./exporter.js"></script>
-  <script src="./access-control.js"></script>
-  <script src="./app.js"></script>
+  <script src="./config.js?v=20261201"></script>
+  <script src="./auth.js?v=20261201"></script>
+  <script src="./cover-enricher.js?v=20261201"></script>
+  <script src="./history-importer.js?v=20261201"></script>
+  <script src="./open-providers.js?v=20261201"></script>
+  <script src="./spotify-client.js?v=20261201"></script>
+  <script src="./exporter.js?v=20261201"></script>
+  <script src="./access-control.js?v=20261201"></script>
+  <script src="./app.js?v=20261201"></script>
 </body>
 </html>
