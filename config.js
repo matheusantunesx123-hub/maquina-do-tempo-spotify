@@ -48,15 +48,16 @@
         }
       } catch (_) {}
 
+      try {
+        const custom = (localStorage.getItem(STORAGE_KEY) || "").trim();
+        if (custom) return custom;
+      } catch (_) {}
+
       if (this.defaultClientId && this.defaultClientId.trim()) {
         return this.defaultClientId.trim();
       }
 
-      try {
-        return (localStorage.getItem(STORAGE_KEY) || "").trim();
-      } catch (_) {
-        return "";
-      }
+      return "";
     },
 
     saveCustomClientId(clientId) {

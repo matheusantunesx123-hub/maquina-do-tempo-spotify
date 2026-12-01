@@ -47,6 +47,12 @@
       sessionStorage.setItem(PKCE_CLIENT_KEY, cleanId);
       sessionStorage.setItem(PKCE_REDIRECT_KEY, redirectUri);
     } catch (_) {}
+    try {
+      localStorage.setItem(PKCE_VERIFIER_KEY, codeVerifier);
+      localStorage.setItem(PKCE_STATE_KEY, state);
+      localStorage.setItem(PKCE_CLIENT_KEY, cleanId);
+      localStorage.setItem(PKCE_REDIRECT_KEY, redirectUri);
+    } catch (_) {}
 
     const params = new URLSearchParams({
       response_type: "code",
@@ -92,12 +98,14 @@
   }
 
   function clearPkceTemp() {
-    try {
-      sessionStorage.removeItem(PKCE_VERIFIER_KEY);
-      sessionStorage.removeItem(PKCE_STATE_KEY);
-      sessionStorage.removeItem(PKCE_CLIENT_KEY);
-      sessionStorage.removeItem(PKCE_REDIRECT_KEY);
-    } catch (_) {}
+    [sessionStorage, localStorage].forEach((store) => {
+      try {
+        store.removeItem(PKCE_VERIFIER_KEY);
+        store.removeItem(PKCE_STATE_KEY);
+        store.removeItem(PKCE_CLIENT_KEY);
+        store.removeItem(PKCE_REDIRECT_KEY);
+      } catch (_) {}
+    });
   }
 
   function cleanUrlParams() {
@@ -127,10 +135,10 @@
       return { status: "idle" };
     }
 
-    const expectedState = sessionStorage.getItem(PKCE_STATE_KEY);
-    const verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
-    const clientId = sessionStorage.getItem(PKCE_CLIENT_KEY) || global.SpotifyAppConfig.resolveClientId();
-    const redirectUri = sessionStorage.getItem(PKCE_REDIRECT_KEY) || global.SpotifyAppConfig.getRedirectUri();
+    const expectedState = sessionStorage.getItem(PKCE_STATE_KEY) || localStorage.getItem(PKCE_STATE_KEY);
+    const verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY) || localStorage.getItem(PKCE_VERIFIER_KEY);
+    const clientId = sessionStorage.getItem(PKCE_CLIENT_KEY) || localStorage.getItem(PKCE_CLIENT_KEY) || global.SpotifyAppConfig.resolveClientId();
+    const redirectUri = sessionStorage.getItem(PKCE_REDIRECT_KEY) || localStorage.getItem(PKCE_REDIRECT_KEY) || global.SpotifyAppConfig.getRedirectUri();
 
     cleanUrlParams();
 

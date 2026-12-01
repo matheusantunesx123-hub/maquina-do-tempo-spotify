@@ -46,12 +46,20 @@
     resolveUrlCode() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const code = (params.get("key") || params.get("code") || params.get("senha") || "").trim().toUpperCase();
+        // NUNCA interceptar o callback OAuth PKCE do Spotify (?code=...&state=...)
+        const isSpotifyOAuthCallback =
+          params.has("state") ||
+          params.has("error") ||
+          ((params.get("code") || "").length > 32);
+        const rawKey = params.get("key") || params.get("senha") || (!isSpotifyOAuthCallback ? params.get("code") : "");
+        const code = (rawKey || "").trim().toUpperCase();
         if (code) {
-          // Limpa da URL para ficar visualmente limpo sem recarregar
+          // Limpa da URL apenas os parâmetros de chave de acesso (preservando callback OAuth)
           params.delete("key");
-          params.delete("code");
           params.delete("senha");
+          if (!isSpotifyOAuthCallback) {
+            params.delete("code");
+          }
           const cleanSearch = params.toString();
           const cleanUrl =
             window.location.pathname +
